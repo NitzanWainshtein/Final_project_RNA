@@ -15,14 +15,11 @@ Ariel University · Computer Vision Final Project · 2026
 
 ---
 
-## Demo
+## Overview
 
-The system analyzes video frame-by-frame, keeps stable person identities, follows weapons through temporary detector misses with SAM2, and produces a dynamic threat score per tracked person.
+RNA is an end-to-end computer-vision pipeline for analyzing security video. It detects people and weapons, maintains person identity across frames, propagates weapon masks through detector misses, analyzes behavior, and produces a dynamic threat score for every tracked person.
 
-![RNA threat analysis demo](assets/demo.gif)
-
-> The full pipeline is GPU-intensive and is designed to run in **Google Colab**.  
-> The repository is structured so the implementation and real project outputs can still be reviewed without running the notebook.
+> The full pipeline is GPU-intensive and was designed to run in **Google Colab**. The repository is organized so a reviewer can understand the architecture and inspect the implementation directly on GitHub without running the full system.
 
 ## What RNA does
 
@@ -60,7 +57,7 @@ More detail: [`docs/architecture.md`](docs/architecture.md)
 
 ## Representative results
 
-A completed 50-epoch training run stored in the notebook achieved:
+A completed 50-epoch training run recorded in the project notebook achieved:
 
 | Metric | Result |
 |---|---:|
@@ -70,23 +67,9 @@ A completed 50-epoch training run stored in the notebook achieved:
 | Recall | **0.976** |
 | Best epoch | **27 / 50** |
 
-![Training metrics](assets/training_metrics.png)
+A representative threat-analysis run processed **302 frames** and produced valid SAM2 weapon masks on **282 frames**. The highest observed threat score in that run was **0.63**, with **258 HIGH+ events**.
 
-A representative threat-analysis run processed **302 frames**, produced valid SAM2 weapon masks on **282 frames**, and generated a per-person threat timeline and high-threat snapshots.
-
-<div align="center">
-  <img src="assets/threat_timeline.png" alt="Threat timeline" width="760"/>
-</div>
-
-<details>
-<summary><b>View high-threat snapshots</b></summary>
-<br/>
-
-![High-threat snapshots](assets/threat_snapshots.png)
-
-</details>
-
-The exact representative numbers used above are also stored in [`examples/representative_results.json`](examples/representative_results.json).
+The exact representative values are stored in [`examples/representative_results.json`](examples/representative_results.json).
 
 ## Threat scoring
 
@@ -136,7 +119,7 @@ Multi-modal threat pipeline
 Video + JSON + Charts + Snapshots + run_manifest.json
 ```
 
-The notebook stores large datasets, model weights and generated video outputs in Google Drive rather than GitHub. A **GPU Colab runtime is strongly recommended**.
+Large datasets, model weights and generated video outputs are intentionally kept out of GitHub. A **GPU Colab runtime is strongly recommended**.
 
 Full instructions: [`docs/colab-guide.md`](docs/colab-guide.md)
 
@@ -160,20 +143,15 @@ Final_project_RNA/
 │   └── threat-scoring.md
 ├── examples/
 │   └── representative_results.json
-├── assets/
-│   ├── demo.gif
-│   ├── training_metrics.png
-│   ├── threat_timeline.png
-│   └── threat_snapshots.png
 ├── requirements-colab.txt
 └── .gitignore
 ```
 
 ### Why both a notebook and `src/`?
 
-The project was built as a Colab workflow. During execution, the notebook generates several Python modules inside the Colab runtime. The same modules are mirrored under [`src/`](src/) so reviewers can inspect the implementation directly on GitHub without digging through one large notebook cell.
+The project was built as a Colab workflow. During execution, the notebook creates several Python modules inside the runtime. Those modules are mirrored under [`src/`](src/) so reviewers can inspect the implementation directly on GitHub without digging through one large notebook cell.
 
-The notebook remains the canonical runnable version because it also handles Drive mounting, environment setup, model selection, the multi-object SAM2 runtime patch, training utilities and the end-to-end orchestration.
+The notebook remains the canonical runnable version because it also handles Drive mounting, environment setup, model selection, the multi-object SAM2 runtime patch, training utilities and end-to-end orchestration.
 
 ## Output structure
 
@@ -189,15 +167,13 @@ outputs/<video_name>/
 └── run_manifest.json
 ```
 
-This makes each experiment self-contained and easy to inspect or present.
-
 ## Tech stack
 
 **Computer Vision:** YOLOv8, SAM2, YOLOv8-Pose, OpenCV  
 **Tracking & identity:** custom tracker + OSNet / Torchreid  
 **Behavior:** pose heuristics + optional DeepFace emotion analysis  
 **Runtime:** Python, PyTorch, Google Colab, CUDA  
-**Artifacts:** MP4, JSON, PNG charts, snapshots, per-run manifest
+**Artifacts:** MP4, JSON, charts, snapshots, per-run manifest
 
 ## Project team
 
