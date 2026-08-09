@@ -1,0 +1,23 @@
+{
+  "training_run": {
+    "name": "70kguns_aviv_gun",
+    "epochs": 50,
+    "best_epoch": 27,
+    "mAP50": 0.994,
+    "mAP50_95": 0.672,
+    "precision": 0.985,
+    "recall": 0.976
+  },
+  "threat_demo": {
+    "frames": 302,
+    "sam2_valid_masks": 282,
+    "persons": [
+      {"person_id": 1, "level": "HIGH", "max_score": 0.61},
+      {"person_id": 2, "level": "HIGH", "max_score": 0.63},
+      {"person_id": 3, "level": "HIGH", "max_score": 0.62},
+      {"person_id": 4, "level": "HIGH", "max_score": 0.55}
+    ],
+    "high_plus_events": 258,
+    "max_threat_score": 0.63
+  }
+}
