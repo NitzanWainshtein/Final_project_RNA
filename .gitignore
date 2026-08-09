@@ -1,0 +1,35 @@
+# Python
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.venv/
+venv/
+
+# Secrets / local configuration
+.env
+.env.*
+*.key
+*.pem
+
+# Large ML artifacts
+*.pt
+*.pth
+*.ckpt
+*.onnx
+models/
+datasets/
+merged/
+runs/
+outputs/
+data/
+
+# Video / generated media
+*.mp4
+*.avi
+*.mov
+*.mkv
+
+# OS / IDE
+.DS_Store
+.idea/
+.vscode/
