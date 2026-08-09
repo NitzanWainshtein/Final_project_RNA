@@ -19,7 +19,7 @@ Ariel University · Computer Vision Final Project · 2026
 
 RNA is an end-to-end computer-vision pipeline for analyzing security video. It detects people and weapons, maintains person identity across frames, propagates weapon masks through detector misses, analyzes behavior, and produces a dynamic threat score for every tracked person.
 
-> The full pipeline is GPU-intensive and was designed to run in **Google Colab**. The repository is organized so a reviewer can understand the architecture and inspect the implementation directly on GitHub without running the full system.
+> The full research workflow is GPU-intensive and was developed in **Google Colab**. This repository is organized as a portfolio-friendly version: the core implementation is readable under `src/`, the architecture and scoring logic are documented, and a clean Colab launcher is provided for inference.
 
 ## What RNA does
 
@@ -29,7 +29,7 @@ RNA is an end-to-end computer-vision pipeline for analyzing security video. It d
 4. **Propagates weapon masks through time** with **SAM2**, including retroactive tracking.
 5. **Analyzes body behavior** with YOLOv8-Pose and optionally facial emotion with DeepFace.
 6. **Fuses the signals** into a per-person threat score.
-7. **Exports presentation-ready artifacts**: annotated video, JSON events, snapshots, charts and a consolidated run manifest.
+7. **Exports presentation-ready artifacts** such as annotated video, JSON events, snapshots, charts and per-run summaries.
 
 ## Architecture
 
@@ -48,16 +48,13 @@ flowchart LR
     F --> O[Annotated video]
     F --> J[JSON timeline]
     F --> C[Charts + snapshots]
-    O --> M[run_manifest.json]
-    J --> M
-    C --> M
 ```
 
 More detail: [`docs/architecture.md`](docs/architecture.md)
 
 ## Representative results
 
-A completed 50-epoch training run recorded in the project notebook achieved:
+A completed 50-epoch training run from the project achieved:
 
 | Metric | Result |
 |---|---:|
@@ -73,7 +70,7 @@ The exact representative values are stored in [`examples/representative_results.
 
 ## Threat scoring
 
-The final stage intentionally prevents pose/emotion alone from marking a person as `HIGH`.
+The full project combines weapon evidence with behavioral signals while intentionally preventing pose/emotion alone from marking a person as `HIGH`.
 
 ```text
 behavioral = weighted_average(pose_score, emotion_score)
@@ -89,37 +86,35 @@ no weapon present → score = min(behavioral, 0.49)
 | `>= 0.25` | MEDIUM |
 | `< 0.25` | LOW |
 
-See [`docs/threat-scoring.md`](docs/threat-scoring.md) for the implementation details and temporal smoothing behavior.
+See [`docs/threat-scoring.md`](docs/threat-scoring.md) for the scoring logic and temporal behavior.
 
-## Run it in Colab
+## Run the GitHub version in Colab
 
-The notebook is the canonical execution entry point:
+The repository includes a **clean inference launcher** rather than the much larger development/research notebook:
 
 **[Open `RNA_SCORE_V2_clean.ipynb` in Google Colab](https://colab.research.google.com/github/NitzanWainshtein/Final_project_RNA/blob/main/notebooks/RNA_SCORE_V2_clean.ipynb)**
 
-Recommended run order:
+It guides a reviewer through:
 
 ```text
-Setup
+Clone repository
   ↓
-(Optional) Dataset merge → Train → Training statistics
+Install dependencies + mount Drive
   ↓
-Upload video
+Select trained YOLO + SAM2 weights
   ↓
-Core pipeline module
+Upload a video
   ↓
-Multi-object SAM2 patch
+Detection + Tracking + OSNet Re-ID
   ↓
-Detection + Tracking + Re-ID + SAM2
+Person ↔ Weapon association + SAM2
   ↓
-Pose / Emotion setup
-  ↓
-Multi-modal threat pipeline
-  ↓
-Video + JSON + Charts + Snapshots + run_manifest.json
+Annotated video + JSON + snapshots
 ```
 
-Large datasets, model weights and generated video outputs are intentionally kept out of GitHub. A **GPU Colab runtime is strongly recommended**.
+The full original research notebook also contains dataset preparation, training, evaluation, multi-modal pose/emotion scoring and presentation-data utilities. Those larger research/development cells are intentionally not required to understand the GitHub repository.
+
+Large datasets, trained weights and generated videos are kept out of GitHub. A **GPU Colab runtime is strongly recommended**.
 
 Full instructions: [`docs/colab-guide.md`](docs/colab-guide.md)
 
@@ -129,10 +124,10 @@ Full instructions: [`docs/colab-guide.md`](docs/colab-guide.md)
 Final_project_RNA/
 ├── README.md
 ├── notebooks/
-│   └── RNA_SCORE_V2_clean.ipynb
+│   └── RNA_SCORE_V2_clean.ipynb   # clean Colab inference launcher
 ├── src/
-│   ├── rna_pipeline.py
-│   ├── rna_rundir.py
+│   ├── rna_pipeline.py            # tracking, Re-ID, association, SAM2
+│   ├── rna_rundir.py              # organized output runs
 │   ├── yolo_module.py
 │   ├── sam_module.py
 │   ├── pose_module.py
@@ -147,15 +142,9 @@ Final_project_RNA/
 └── .gitignore
 ```
 
-### Why both a notebook and `src/`?
-
-The project was built as a Colab workflow. During execution, the notebook creates several Python modules inside the runtime. Those modules are mirrored under [`src/`](src/) so reviewers can inspect the implementation directly on GitHub without digging through one large notebook cell.
-
-The notebook remains the canonical runnable version because it also handles Drive mounting, environment setup, model selection, the multi-object SAM2 runtime patch, training utilities and end-to-end orchestration.
-
 ## Output structure
 
-Every analyzed video gets its own folder:
+The full project organizes each analyzed video into its own run folder:
 
 ```text
 outputs/<video_name>/
